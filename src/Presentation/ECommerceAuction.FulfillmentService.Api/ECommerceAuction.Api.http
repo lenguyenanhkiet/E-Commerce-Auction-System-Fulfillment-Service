@@ -1,0 +1,7 @@
+﻿@ECommerceAuction.FulfillmentService.Api_HostAddress = http://localhost:5246
+
+GET {{ECommerceAuction.FulfillmentService.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
