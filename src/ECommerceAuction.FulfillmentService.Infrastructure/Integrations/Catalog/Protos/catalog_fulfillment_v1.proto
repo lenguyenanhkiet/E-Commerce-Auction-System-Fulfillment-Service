@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package ecommerceauction.catalog.fulfillment.v1;
+option csharp_namespace =
+  "ECommerceAuction.FulfillmentService.Infrastructure.Integrations.Catalog.Grpc";
+
+import "google/protobuf/timestamp.proto";
+
+service CatalogFulfillmentService {
+  rpc GetSkuFulfillmentSnapshot(GetSkuFulfillmentSnapshotRequest)
+      returns (SkuFulfillmentSnapshotReply);
+  rpc BatchGetSkuFulfillmentSnapshots(BatchGetSkuFulfillmentSnapshotsRequest)
+      returns (BatchGetSkuFulfillmentSnapshotsReply);
+}
+
+message SnapshotIssue {
+  string code = 1;
+  string message = 2;
+}
+
+message GetSkuFulfillmentSnapshotRequest {
+  string sku_id = 1;
+}
+
+message BatchGetSkuFulfillmentSnapshotsRequest {
+  string request_id = 1;
+  repeated string sku_ids = 2;
+}
+
+message SkuFulfillmentSnapshotReply {
+  bool found = 1;
+  string requested_sku_id = 2;
+  optional string product_id = 3;
+  optional string sku_id = 4;
+  optional string seller_id = 5;
+  optional string product_status = 6;
+  optional string sku_status = 7;
+  optional string sales_channel = 8;
+  bool is_fulfillment_eligible = 9;
+  int64 catalog_version = 10;
+  google.protobuf.Timestamp updated_at_utc = 11;
+  repeated SnapshotIssue issues = 12;
+}
+
+message BatchGetSkuFulfillmentSnapshotsReply {
+  string request_id = 1;
+  repeated SkuFulfillmentSnapshotReply items = 2;
+  google.protobuf.Timestamp checked_at_utc = 3;
+}

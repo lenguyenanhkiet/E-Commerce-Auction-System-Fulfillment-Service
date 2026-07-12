@@ -1,0 +1,221 @@
+syntax = "proto3";
+
+package ecommerceauction.fulfillment.commerce.v1;
+option csharp_namespace =
+  "ECommerceAuction.FulfillmentService.Api.Grpc.Contracts";
+
+import "google/protobuf/timestamp.proto";
+
+service FulfillmentCommerceService {
+  rpc CheckAvailability(CheckAvailabilityRequest) returns (CheckAvailabilityReply);
+  rpc CreateReservation(CreateReservationRequest) returns (ReservationReply);
+  rpc ReleaseReservation(ReleaseReservationRequest) returns (ReservationOperationReply);
+  rpc ExtendReservation(ExtendReservationRequest) returns (ReservationOperationReply);
+  rpc GetReservation(GetReservationRequest) returns (ReservationReply);
+  rpc CommitReservationRecovery(CommitReservationRecoveryRequest) returns (ReservationOperationReply);
+  rpc CreateShippingQuote(CreateShippingQuoteRequest) returns (CreateShippingQuoteReply);
+  rpc ValidateShippingQuote(ValidateShippingQuoteRequest) returns (ValidateShippingQuoteReply);
+  rpc CreateShipmentRecovery(CreateShipmentRecoveryRequest) returns (CreateShipmentRecoveryReply);
+}
+
+message ContractIssue {
+  string code = 1;
+  string message = 2;
+  optional string field = 3;
+}
+
+message Address {
+  string receiver_name = 1;
+  string receiver_phone = 2;
+  string line1 = 3;
+  optional string line2 = 4;
+  optional string ward = 5;
+  optional string district = 6;
+  string city = 7;
+  string country_code = 8;
+  optional string postal_code = 9;
+}
+
+message InventoryLine {
+  string request_line_id = 1;
+  string sku_id = 2;
+  string seller_id = 3;
+  int32 quantity = 4;
+  optional string preferred_warehouse_id = 5;
+}
+
+message CheckAvailabilityRequest {
+  string request_id = 1;
+  repeated InventoryLine items = 2;
+}
+
+message AvailabilityLineResult {
+  string request_line_id = 1;
+  string requested_sku_id = 2;
+  string seller_id = 3;
+  int32 requested_quantity = 4;
+  bool available = 5;
+  int32 available_quantity = 6;
+  optional string warehouse_id = 7;
+  repeated ContractIssue issues = 8;
+}
+
+message CheckAvailabilityReply {
+  string request_id = 1;
+  repeated AvailabilityLineResult items = 2;
+  google.protobuf.Timestamp checked_at_utc = 3;
+}
+
+message CreateReservationRequest {
+  string idempotency_key = 1;
+  string reference_type = 2;
+  string reference_id = 3;
+  google.protobuf.Timestamp expires_at_utc = 4;
+  repeated InventoryLine items = 5;
+}
+
+message ReservationItem {
+  string reservation_item_id = 1;
+  string request_line_id = 2;
+  string sku_id = 3;
+  string seller_id = 4;
+  string warehouse_id = 5;
+  int32 quantity = 6;
+}
+
+message ReservationReply {
+  string reservation_id = 1;
+  string reference_type = 2;
+  string reference_id = 3;
+  string status = 4;
+  google.protobuf.Timestamp expires_at_utc = 5;
+  repeated ReservationItem items = 6;
+  bool operation_replayed = 7;
+}
+
+message ReleaseReservationRequest {
+  string reservation_id = 1;
+  string idempotency_key = 2;
+  optional string order_id = 3;
+  optional string auction_id = 4;
+  string reason_code = 5;
+  optional string reason = 6;
+}
+
+message ExtendReservationRequest {
+  string reservation_id = 1;
+  string idempotency_key = 2;
+  google.protobuf.Timestamp new_expires_at_utc = 3;
+  string reason_code = 4;
+  optional string reason = 5;
+}
+
+message GetReservationRequest {
+  string reservation_id = 1;
+}
+
+message CommitReservationRecoveryRequest {
+  string reservation_id = 1;
+  string idempotency_key = 2;
+  string order_id = 3;
+
+  string trigger_event_id = 4;
+  string trigger_event_type = 5;
+  google.protobuf.Timestamp ready_at_utc = 6;
+
+  optional string payment_id = 7;
+  google.protobuf.Timestamp paid_at_utc = 8;
+
+  string reason_code = 9;
+  optional string reason = 10;
+}
+
+message ReservationOperationReply {
+  string reservation_id = 1;
+  string status = 2;
+  google.protobuf.Timestamp occurred_at_utc = 3;
+  bool operation_replayed = 4;
+}
+
+message ShippingQuoteItem {
+  string request_line_id = 1;
+  string sku_id = 2;
+  string seller_id = 3;
+  int32 quantity = 4;
+}
+
+message CreateShippingQuoteRequest {
+  string quote_request_id = 1;
+  string checkout_id = 2;
+  Address destination = 3;
+  repeated ShippingQuoteItem items = 4;
+  optional string requested_service_code = 5;
+}
+
+message ShippingQuoteOption {
+  string quote_id = 1;
+  string carrier_code = 2;
+  string service_code = 3;
+  int64 fee_minor_units = 4;
+  string currency_code = 5;
+  optional string estimated_delivery_from = 6;
+  optional string estimated_delivery_to = 7;
+  google.protobuf.Timestamp expires_at_utc = 8;
+}
+
+message ShippingQuoteGroup {
+  string seller_id = 1;
+  string warehouse_id = 2;
+  repeated ShippingQuoteOption options = 3;
+}
+
+message CreateShippingQuoteReply {
+  string quote_group_id = 1;
+  string checkout_id = 2;
+  string input_hash = 3;
+  google.protobuf.Timestamp quoted_at_utc = 4;
+  google.protobuf.Timestamp expires_at_utc = 5;
+  repeated ShippingQuoteGroup groups = 6;
+}
+
+message ValidateShippingQuoteRequest {
+  string quote_id = 1;
+  string quote_group_id = 2;
+  string checkout_id = 3;
+  string input_hash = 4;
+  Address destination = 5;
+  repeated ShippingQuoteItem items = 6;
+}
+
+message ValidateShippingQuoteReply {
+  bool valid = 1;
+  google.protobuf.Timestamp validated_at_utc = 2;
+  google.protobuf.Timestamp expires_at_utc = 3;
+  optional ShippingQuoteOption current_option = 4;
+  repeated ContractIssue issues = 5;
+}
+
+message ShipmentRecoveryItem {
+  string order_item_id = 1;
+  string sku_id = 2;
+  string seller_id = 3;
+  int32 quantity = 4;
+}
+
+message CreateShipmentRecoveryRequest {
+  string idempotency_key = 1;
+  string order_id = 2;
+  string reservation_id = 3;
+  string shipping_quote_id = 4;
+  Address shipping_address = 5;
+  repeated ShipmentRecoveryItem items = 6;
+  string reason_code = 7;
+  optional string reason = 8;
+}
+
+message CreateShipmentRecoveryReply {
+  string shipment_id = 1;
+  string fulfillment_order_id = 2;
+  string status = 3;
+  bool operation_replayed = 4;
+}
