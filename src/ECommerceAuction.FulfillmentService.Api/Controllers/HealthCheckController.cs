@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using ECommerceAuction.FulfillmentService.Api.Contracts;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerceAuction.FulfillmentService.Api.Controllers;
 
@@ -15,10 +16,11 @@ public sealed class HealthCheckController : ControllerBase
         {
             status = "Healthy",
             service = "ECommerceAuction.FulfillmentService.Api",
-            timestampUtc = DateTime.UtcNow
+            timestampUtc = DateTime.UtcNow,
+            liveEndpoint = "/health/live",
+            readyEndpoint = "/health/ready"
         };
 
-        return Task.FromResult<IActionResult>(Ok(response));
+        return Task.FromResult<IActionResult>(Ok(ApiResponse<object>.Ok(response)));
     }
 }
-

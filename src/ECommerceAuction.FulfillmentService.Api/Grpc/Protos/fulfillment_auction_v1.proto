@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+option csharp_namespace =
+  "ECommerceAuction.FulfillmentService.Api.Grpc.AuctionContracts";
+
+package ecommerceauction.fulfillment.auction.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service FulfillmentAuctionService {
+  rpc CheckAuctionAvailability (
+    AuctionAvailabilityRequest
+  ) returns (
+    AuctionAvailabilityReply
+  );
+
+  rpc CreateAuctionReservation (
+    CreateAuctionReservationRequest
+  ) returns (
+    AuctionReservationReply
+  );
+
+  rpc ReleaseAuctionReservation (
+    ReleaseAuctionReservationRequest
+  ) returns (
+    AuctionReservationOperationReply
+  );
+
+  rpc ExtendAuctionReservation (
+    ExtendAuctionReservationRequest
+  ) returns (
+    AuctionReservationOperationReply
+  );
+
+  rpc GetAuctionReservation (
+    GetAuctionReservationRequest
+  ) returns (
+    AuctionReservationReply
+  );
+}
+
+message AuctionInventoryLine {
+  string request_line_id = 1;
+  string sku_id = 2;
+  string seller_id = 3;
+  int32 quantity = 4;
+  string preferred_warehouse_id = 5;
+}
+
+message AuctionAvailabilityRequest {
+  string request_id = 1;
+  repeated AuctionInventoryLine items = 2;
+}
+
+message AuctionAvailabilityLineResult {
+  string request_line_id = 1;
+  string requested_sku_id = 2;
+  string seller_id = 3;
+  int32 requested_quantity = 4;
+  bool available = 5;
+  int32 available_quantity = 6;
+  string warehouse_id = 7;
+}
+
+message AuctionAvailabilityReply {
+  string request_id = 1;
+  repeated AuctionAvailabilityLineResult items = 2;
+  google.protobuf.Timestamp checked_at_utc = 3;
+}
+
+message CreateAuctionReservationRequest {
+  string idempotency_key = 1;
+  string auction_id = 2;
+  google.protobuf.Timestamp expires_at_utc = 3;
+  repeated AuctionInventoryLine items = 4;
+}
+
+message AuctionReservationItem {
+  string reservation_item_id = 1;
+  string request_line_id = 2;
+  string sku_id = 3;
+  string seller_id = 4;
+  string warehouse_id = 5;
+  int32 quantity = 6;
+}
+
+message AuctionReservationReply {
+  string reservation_id = 1;
+  string auction_id = 2;
+  string status = 3;
+  google.protobuf.Timestamp expires_at_utc = 4;
+  repeated AuctionReservationItem items = 5;
+}
+
+message ReleaseAuctionReservationRequest {
+  string idempotency_key = 1;
+  string reservation_id = 2;
+  string reason = 3;
+  string reason_code = 4;
+}
+
+message ExtendAuctionReservationRequest {
+  string idempotency_key = 1;
+  string reservation_id = 2;
+  google.protobuf.Timestamp new_expires_at_utc = 3;
+  string reason_code = 4;
+  string reason = 5;
+}
+
+message GetAuctionReservationRequest {
+  string reservation_id = 1;
+}
+
+message AuctionReservationOperationReply {
+  string reservation_id = 1;
+  string status = 2;
+  google.protobuf.Timestamp occurred_at_utc = 3;
+}
