@@ -1,17 +1,46 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.8" />
-    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.8" />
-  </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\ECommerceAuction.FulfillmentService.Application\ECommerceAuction.FulfillmentService.Application.csproj" />
-  </ItemGroup>
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\ECommerceAuction.FulfillmentService.Application\ECommerceAuction.FulfillmentService.Application.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer"
+						  Version="10.0.8" />
+
+		<PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis"
+						  Version="10.0.8" />
+
+		<PackageReference Include="Google.Protobuf"
+						  Version="3.34.1" />
+
+		<PackageReference Include="Grpc.Net.Client"
+						  Version="2.80.0" />
+
+		<PackageReference Include="Grpc.Net.ClientFactory"
+						  Version="2.80.0" />
+
+		<PackageReference Include="Grpc.Tools"
+						  Version="2.80.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>
+				runtime; build; native; contentfiles; analyzers; buildtransitive
+			</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Protobuf
+		  Include="Integrations\Catalog\Protos\catalog_fulfillment_v1.proto"
+		  GrpcServices="Client" />
+	</ItemGroup>
+
 </Project>
